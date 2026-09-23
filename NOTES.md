@@ -2,4 +2,6 @@
 
 - The existing empty `Sway` workspace is the repository root; no nested `sway` directory is created.
 - Step 1 precedes the Cargo scaffold, so its build, Clippy and test checks use a temporary minimal crate at `/private/tmp/sway-toolchain-check`.
-- Toolchain verified: stable Rust 1.96.0; Clippy and rustfmt are installed. The package declares Rust 1.80 as its minimum.
+- Toolchain verified: stable Rust 1.96.0; Clippy and rustfmt are installed. The package declares the verified Rust 1.96 toolchain as its minimum (the spec permits 1.80 or newer); older toolchains are not tested.
+- Dependency ranges follow Step 2, with reproducible versions in Cargo.lock: logos 0.15.1, ariadne 0.5.1, thiserror 2.0.20, serde_json 1.0.151, clap 4.6.7, serde 1.0.229, insta 1.48.0. No replacement for a requested version range was necessary. `tempfile` is an indirect insta dependency only; tests use std temporary paths.
+- `.gitignore` excludes build products and pending snapshot files; Cargo.lock is committed for this executable.
