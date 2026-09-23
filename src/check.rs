@@ -240,4 +240,10 @@ mod tests {
         assert_eq!(diagnostics("for i in i..1 {}")[0].code, "E004");
         assert_eq!(expr_tier(&Expr::Int(1)), Tier::Exact);
     }
+    #[test]
+    fn primes_has_only_one_warning() {
+        let d = diagnostics(include_str!("../examples/primes.sway"));
+        assert_eq!(d.len(), 1);
+        assert_eq!(d[0].code, "W001");
+    }
 }

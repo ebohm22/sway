@@ -1,0 +1,4 @@
+let n = 4
+decide n is even {
+   yes (>= 0.9) -> print("even") 
+}

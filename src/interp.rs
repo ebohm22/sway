@@ -311,7 +311,7 @@ mod tests {
     }
     #[test]
     fn arithmetic_and_control_flow() {
-        let src = "print(1 + 2 * 3) print(7 % 3) print(10 / 4) print(10.0 / 4) print(2 + 0.5) print(\"sw\" + \"ay\") print(not (1 < 2)) print(3 >= 3 and 2 != 2) let total = 0 for i in 1..5 { total = total + i } print(total) if total > 5 { print(\"big\") } else { print(\"small\") } for i in 0..0 { print(\"never\") }";
+        let src = include_str!("../examples/arith.sway");
         assert_eq!(
             output(src).unwrap(),
             "7\n1\n2\n2.5\n2.5\nsway\nfalse\nfalse\n10\nbig\n"

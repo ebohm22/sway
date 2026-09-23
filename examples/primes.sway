@@ -1,0 +1,15 @@
+// Print primes below 21: trust the judge when it is confident,
+// fall back to an exact check when it is not.
+for n in 1..21 {
+  decide n is prime {
+    yes (>= 0.95) -> print(n)
+    no (>= 0.95) -> skip
+    unsure -> {
+      let divisible = false
+      for d in 2..n {
+        if n % d == 0 { divisible = true }
+      }
+      if n > 1 and not divisible { print(n) }
+    }
+  }
+}

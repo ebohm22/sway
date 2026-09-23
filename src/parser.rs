@@ -349,7 +349,10 @@ mod tests {
     }
     #[test]
     fn decide() {
-        let p = parse("decide n is prime { yes (>= 0.95) -> print(n) no (>= 0.95) -> skip unsure -> { let divisible = false for d in 2..n { if n % d == 0 { divisible = true } } if n > 1 and not divisible { print(n) } } }").unwrap();
+        let program = parse(include_str!("../examples/primes.sway")).unwrap();
+        let Stmt::For { body: p, .. } = &program[0].node else {
+            panic!("for")
+        };
         let Stmt::Decide { arms, unsure, .. } = &p[0].node else {
             panic!("decide")
         };

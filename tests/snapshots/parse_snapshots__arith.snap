@@ -1,0 +1,393 @@
+---
+source: tests/parse_snapshots.rs
+expression: program
+---
+[
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: Add,
+                    lhs: Spanned {
+                        node: Int(
+                            1,
+                        ),
+                        span: 44..45,
+                    },
+                    rhs: Spanned {
+                        node: Binary {
+                            op: Mul,
+                            lhs: Spanned {
+                                node: Int(
+                                    2,
+                                ),
+                                span: 48..49,
+                            },
+                            rhs: Spanned {
+                                node: Int(
+                                    3,
+                                ),
+                                span: 52..53,
+                            },
+                        },
+                        span: 48..53,
+                    },
+                },
+                span: 44..53,
+            },
+        ),
+        span: 38..54,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: Rem,
+                    lhs: Spanned {
+                        node: Int(
+                            7,
+                        ),
+                        span: 61..62,
+                    },
+                    rhs: Spanned {
+                        node: Int(
+                            3,
+                        ),
+                        span: 65..66,
+                    },
+                },
+                span: 61..66,
+            },
+        ),
+        span: 55..67,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: Div,
+                    lhs: Spanned {
+                        node: Int(
+                            10,
+                        ),
+                        span: 74..76,
+                    },
+                    rhs: Spanned {
+                        node: Int(
+                            4,
+                        ),
+                        span: 79..80,
+                    },
+                },
+                span: 74..80,
+            },
+        ),
+        span: 68..81,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: Div,
+                    lhs: Spanned {
+                        node: Float(
+                            10.0,
+                        ),
+                        span: 88..92,
+                    },
+                    rhs: Spanned {
+                        node: Int(
+                            4,
+                        ),
+                        span: 95..96,
+                    },
+                },
+                span: 88..96,
+            },
+        ),
+        span: 82..97,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: Add,
+                    lhs: Spanned {
+                        node: Int(
+                            2,
+                        ),
+                        span: 104..105,
+                    },
+                    rhs: Spanned {
+                        node: Float(
+                            0.5,
+                        ),
+                        span: 108..111,
+                    },
+                },
+                span: 104..111,
+            },
+        ),
+        span: 98..112,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: Add,
+                    lhs: Spanned {
+                        node: Str(
+                            "sw",
+                        ),
+                        span: 119..123,
+                    },
+                    rhs: Spanned {
+                        node: Str(
+                            "ay",
+                        ),
+                        span: 126..130,
+                    },
+                },
+                span: 119..130,
+            },
+        ),
+        span: 113..131,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Unary {
+                    op: Not,
+                    expr: Spanned {
+                        node: Binary {
+                            op: Lt,
+                            lhs: Spanned {
+                                node: Int(
+                                    1,
+                                ),
+                                span: 143..144,
+                            },
+                            rhs: Spanned {
+                                node: Int(
+                                    2,
+                                ),
+                                span: 147..148,
+                            },
+                        },
+                        span: 142..149,
+                    },
+                },
+                span: 138..149,
+            },
+        ),
+        span: 132..150,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Binary {
+                    op: And,
+                    lhs: Spanned {
+                        node: Binary {
+                            op: Ge,
+                            lhs: Spanned {
+                                node: Int(
+                                    3,
+                                ),
+                                span: 157..158,
+                            },
+                            rhs: Spanned {
+                                node: Int(
+                                    3,
+                                ),
+                                span: 162..163,
+                            },
+                        },
+                        span: 157..163,
+                    },
+                    rhs: Spanned {
+                        node: Binary {
+                            op: Ne,
+                            lhs: Spanned {
+                                node: Int(
+                                    2,
+                                ),
+                                span: 168..169,
+                            },
+                            rhs: Spanned {
+                                node: Int(
+                                    2,
+                                ),
+                                span: 173..174,
+                            },
+                        },
+                        span: 168..174,
+                    },
+                },
+                span: 157..174,
+            },
+        ),
+        span: 151..175,
+    },
+    Spanned {
+        node: Let {
+            name: Spanned {
+                node: "total",
+                span: 180..185,
+            },
+            value: Spanned {
+                node: Int(
+                    0,
+                ),
+                span: 188..189,
+            },
+        },
+        span: 176..189,
+    },
+    Spanned {
+        node: For {
+            var: Spanned {
+                node: "i",
+                span: 194..195,
+            },
+            start: Spanned {
+                node: Int(
+                    1,
+                ),
+                span: 199..200,
+            },
+            end: Spanned {
+                node: Int(
+                    5,
+                ),
+                span: 202..203,
+            },
+            body: [
+                Spanned {
+                    node: Assign {
+                        name: Spanned {
+                            node: "total",
+                            span: 208..213,
+                        },
+                        value: Spanned {
+                            node: Binary {
+                                op: Add,
+                                lhs: Spanned {
+                                    node: Var(
+                                        "total",
+                                    ),
+                                    span: 216..221,
+                                },
+                                rhs: Spanned {
+                                    node: Var(
+                                        "i",
+                                    ),
+                                    span: 224..225,
+                                },
+                            },
+                            span: 216..225,
+                        },
+                    },
+                    span: 208..225,
+                },
+            ],
+        },
+        span: 190..227,
+    },
+    Spanned {
+        node: Print(
+            Spanned {
+                node: Var(
+                    "total",
+                ),
+                span: 234..239,
+            },
+        ),
+        span: 228..240,
+    },
+    Spanned {
+        node: If {
+            cond: Spanned {
+                node: Binary {
+                    op: Gt,
+                    lhs: Spanned {
+                        node: Var(
+                            "total",
+                        ),
+                        span: 244..249,
+                    },
+                    rhs: Spanned {
+                        node: Int(
+                            5,
+                        ),
+                        span: 252..253,
+                    },
+                },
+                span: 244..253,
+            },
+            then_body: [
+                Spanned {
+                    node: Print(
+                        Spanned {
+                            node: Str(
+                                "big",
+                            ),
+                            span: 264..269,
+                        },
+                    ),
+                    span: 258..270,
+                },
+            ],
+            else_body: Some(
+                [
+                    Spanned {
+                        node: Print(
+                            Spanned {
+                                node: Str(
+                                    "small",
+                                ),
+                                span: 288..295,
+                            },
+                        ),
+                        span: 282..296,
+                    },
+                ],
+            ),
+        },
+        span: 241..298,
+    },
+    Spanned {
+        node: For {
+            var: Spanned {
+                node: "i",
+                span: 303..304,
+            },
+            start: Spanned {
+                node: Int(
+                    0,
+                ),
+                span: 308..309,
+            },
+            end: Spanned {
+                node: Int(
+                    0,
+                ),
+                span: 311..312,
+            },
+            body: [
+                Spanned {
+                    node: Print(
+                        Spanned {
+                            node: Str(
+                                "never",
+                            ),
+                            span: 321..328,
+                        },
+                    ),
+                    span: 315..329,
+                },
+            ],
+        },
+        span: 299..331,
+    },
+]
