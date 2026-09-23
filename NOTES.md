@@ -7,3 +7,4 @@
 - `.gitignore` excludes build products and pending snapshot files; Cargo.lock is committed for this executable.
 - Parser diagnostics describe tokens using their Debug names. End-of-file spans are empty spans at the source length. Parentheses extend the enclosed expression span; there is no separate grouping AST node.
 - Missing thresholds at EOF report P002; present non-Float thresholds report P003. Negative thresholds are non-Float syntax (unary minus), hence P003; zero/out-of-range Float thresholds are checked as E002.
+- Empty answer lists yield an empty uniform distribution. Duplicate JSON keys follow serde_json's last-value behavior. Script structure must match predicate → subject → answer → number; probabilities are otherwise neither validated nor normalized.
