@@ -1,0 +1,8 @@
+strict policy: 0.9
+blue mug -> Category.cup bin (0.45, -0.4)
+cardboard box -> review bin (0.2, 0.55)
+glass bottle: unsure, p(yes) = 0.85, look closer
+rubber duck -> Category.toy bin (0.45, 0.4)
+crumpled shape: not graspable, nudge it
+most graspable: blue mug
+~{cup: 0.97, box: 0.01, bottle: 0.01, toy: 0.01}

@@ -1,0 +1,24 @@
+Inventory report
+CUP-01 | Blue cup | cup | 4 | 10.00 | LOW: need 2
+BOX-01 | Storage box | box | 8 | 40.00 | OK
+BOT-01 | Water bottle | bottle | 0 | 0.00 | EMPTY
+TOY-01 | Wooden toy | toy | 2 | 15.00 | OK
+Products: 4
+Units: 14
+Value: 65.00
+Most valuable: BOX-01 (40.00)
+Restock:
+CUP-01: buy 2 for 5.00
+BOT-01: buy 3 for 36.00
+Restock budget: 41.00
+By category:
+cup: 4 units, 10.00
+box: 8 units, 40.00
+bottle: 0 units, 0.00
+toy: 2 units, 15.00
+Lookup CUP-01: Blue cup
+Lookup MISSING: not found
+First nonempty: CUP-01
+Below minimum: 2
+Value band: normal
+Validated products: 4

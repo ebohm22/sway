@@ -1,0 +1,46 @@
+// sorter.sway: sort objects on the table into bins by category.
+import ros.{Topic, Image}
+import vision.{detect, Object}
+import motion.{grasp, place, nudge, look_closer, hold, gripper_pose, Pose}
+import safety.{safe_motion, gripper_holding}
+
+enum Category { cup, box, bottle, toy }
+
+judge graspable(obj: Object) -> ~(yes | no)
+judge category(obj: Object) -> ~Category
+
+policy strict = 0.9
+
+robot Sorter {
+  let camera = Topic<Image>("/camera/image_raw")
+  let bins = {
+    cup:    Pose(0.45, -0.40, 0.15),
+    box:    Pose(0.45, -0.15, 0.15),
+    bottle: Pose(0.45,  0.15, 0.15),
+    toy:    Pose(0.45,  0.40, 0.15),
+    review: Pose(0.20,  0.55, 0.15),
+  }
+
+  every 100ms {
+    let scene = detect(camera.latest())
+    if scene.objects.is_empty() { stop("table clear") }
+    let obj = nearest(scene.objects, gripper_pose())
+
+    decide graspable(obj) within 30ms {
+      yes (>= strict) stable 3 ticks -> sort(obj, bins)
+      no  (>= strict) -> act nudge(obj) requires exact safe_motion(obj.pose)
+      unsure          -> act look_closer(obj) requires exact safe_motion(obj.pose)
+      late            -> act hold()
+    }
+  }
+}
+
+fn sort(obj: Object, bins: Bins) {
+  let bin = decide category(obj) within 30ms {
+    any c (>= strict) -> bins[c]
+    unsure            -> bins.review
+    late              -> bins.review
+  }
+  act grasp(obj) requires exact safe_motion(obj.pose)
+  act place(bin) requires exact safe_motion(bin) and gripper_holding()
+}

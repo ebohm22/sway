@@ -1,0 +1,29 @@
+// Decide which objects to pick. The chain in sway.toml asks the local model first;
+// add a cloud backend after it and only the objects it is unsure about go out:
+//   sway run examples/grasping/main.sway                     (local model, offline)
+//   sway run examples/grasping/main.sway --judge local,jev   (escalate to Jev)
+import objects.{Object, table}
+import math.{floor}
+import str.{from}
+
+enum Category { cup, box, bottle, toy }
+
+judge graspable(obj: Object) -> ~(yes | no)
+judge category(obj: Object) -> ~Category
+
+policy strict = 0.9
+
+for obj in table() {
+  let grasp = graspable(obj)
+  decide grasp {
+    yes (>= strict) -> {
+      let action = decide category(obj) {
+        any c (>= strict) -> "sort into " + from(c)
+        unsure -> "put in the review bin"
+      }
+      print(obj.name + ": pick, " + action)
+    }
+    no (>= strict) -> print(obj.name + ": leave it")
+    unsure -> print(obj.name + ": look closer, p(yes) = " + from(floor(grasp.p(yes) * 100.0)) + "%")
+  }
+}

@@ -1,0 +1,13 @@
+# Hold: stop the arm where it is.
+#
+# Always permitted (Sway's motion module declares hold() safe). Cancels every
+# active Grasp, Place, Nudge and LookCloser goal and commands the arm to stay at
+# its current joint positions. The gripper keeps its last command, so a held
+# object is not dropped. New goals are accepted again after the call returns,
+# unless the heartbeat watchdog is holding the arm.
+
+# Free-text reason, logged and published on the motion server's events topic.
+string reason
+---
+bool success
+string message

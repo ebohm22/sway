@@ -1,0 +1,3 @@
+import str.{from}
+judge graspable(name: Str) -> ~(yes | no)
+print(from(graspable("mug")))

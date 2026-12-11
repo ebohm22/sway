@@ -1,0 +1,27 @@
+# Grasp: pick up one object from above with the parallel gripper.
+#
+# The motion server opens the gripper, moves to a pre-grasp pose above the
+# target, descends in a straight line, closes the gripper and lifts the object.
+# Positions refer to the grasp centre, the point midway between the fingertip
+# pads. Poses are expressed in target.header.frame_id (normally panda_link0,
+# the robot base frame; an empty frame_id means panda_link0).
+
+# Caller's identifier for the object (logs, planning scene, optional grasp assist).
+string object_id
+# Grasp centre. Only the yaw of the orientation is used: the fingers close
+# along the target's y axis. The gripper is symmetric, so the server may use
+# yaw + pi instead if that is easier to reach.
+geometry_msgs/PoseStamped target
+# Expected object width between the fingers, in metres. The gripper opens to
+# width plus a clearance before descending; 0 opens it fully.
+float64 width
+---
+# True when the gripper still holds something after the lift.
+bool success
+# Why the grasp failed (empty on success).
+string message
+# Distance between the fingers after the lift, in metres (about 0 when empty).
+float64 finger_gap
+---
+# Current stage: open, approach, descend, close, lift.
+string stage

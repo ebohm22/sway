@@ -1,0 +1,1 @@
+enum C { a, b } let c = C.a print(match c { C.a -> 1 })

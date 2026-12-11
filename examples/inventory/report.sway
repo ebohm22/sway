@@ -1,0 +1,103 @@
+// Pure report calculations, independent of JSON and file I/O.
+import model.{Item, Category, StockState, category_name, stock_state, item_value, restock_quantity}
+import list.{len, filter, map, max_by}
+import str.{from, join}
+
+struct Totals {
+  products: Int,
+  units: Int,
+  value_cents: Int,
+  missing_units: Int,
+  restock_cents: Int,
+}
+
+fn totals(items: List<Item>) -> Totals {
+  let units = 0
+  let value = 0
+  let missing = 0
+  let restock_cost = 0
+  for item in items {
+    units = units + item.quantity
+    value = value + item_value(item)
+    missing = missing + restock_quantity(item)
+    restock_cost = restock_cost + restock_quantity(item) * item.price_cents
+  }
+  return Totals(len(items), units, value, missing, restock_cost)
+}
+
+fn money(cents: Int) -> Str {
+  let whole = cents / 100
+  let fraction = cents % 100
+  if fraction < 10 {
+    return from(whole) + ".0" + from(fraction)
+  }
+  return from(whole) + "." + from(fraction)
+}
+
+fn stock_label(item: Item) -> Str {
+  return match stock_state(item) {
+    StockState.empty -> "EMPTY",
+    StockState.low(missing) -> "LOW: need " + from(missing),
+    StockState.stocked -> "OK",
+  }
+}
+
+fn item_line(item: Item) -> Str {
+  return item.sku + " | " + item.name + " | " + category_name(item.category) + " | " + from(item.quantity) + " | " + money(item_value(item)) + " | " + stock_label(item)
+}
+
+fn category_items(items: List<Item>, category: Category) -> List<Item> {
+  return filter(items, |item| item.category == category)
+}
+
+fn category_line(items: List<Item>, category: Category) -> Str {
+  let selected = category_items(items, category)
+  let summary = totals(selected)
+  return category_name(category) + ": " + from(summary.units) + " units, " + money(summary.value_cents)
+}
+
+fn most_valuable(items: List<Item>) -> Str {
+  return match max_by(items, |item| item_value(item)) {
+    Some(item) -> item.sku + " (" + money(item_value(item)) + ")",
+    None -> "none",
+  }
+}
+
+fn restock_line(item: Item) -> Str {
+  let missing = restock_quantity(item)
+  return item.sku + ": buy " + from(missing) + " for " + money(missing * item.price_cents)
+}
+
+fn restock_items(items: List<Item>) -> List<Item> {
+  return filter(items, |item| restock_quantity(item) > 0)
+}
+
+fn report_text(items: List<Item>) -> Str {
+  let summary = totals(items)
+  let lines = map(items, |item| item_line(item))
+  let restocks = map(restock_items(items), |item| restock_line(item))
+  return "Inventory report\n" + join(lines, "\n") + "\nProducts: " + from(summary.products) + "\nUnits: " + from(summary.units) + "\nValue: " + money(summary.value_cents) + "\nMost valuable: " + most_valuable(items) + "\nRestock:\n" + join(restocks, "\n") + "\nRestock budget: " + money(summary.restock_cents)
+}
+
+fn print_category_summary(items: List<Item>) {
+  print(category_line(items, Category.cup))
+  print(category_line(items, Category.box))
+  print(category_line(items, Category.bottle))
+  print(category_line(items, Category.toy))
+}
+
+fn find_item(items: List<Item>, sku: Str) -> Item? {
+  for item in items {
+    if item.sku == sku {
+      return Some(item)
+    }
+  }
+  return None
+}
+
+fn lookup_label(items: List<Item>, sku: Str) -> Str {
+  return match find_item(items, sku) {
+    Some(item) -> item.name,
+    None -> "not found",
+  }
+}

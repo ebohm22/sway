@@ -1,0 +1,8 @@
+{
+  "items": [
+    {"sku":"CUP-01","name":"Blue cup","category":"cup","quantity":4,"minimum":6,"price_cents":250},
+    {"sku":"BOX-01","name":"Storage box","category":"box","quantity":8,"minimum":4,"price_cents":500},
+    {"sku":"BOT-01","name":"Water bottle","category":"bottle","quantity":0,"minimum":3,"price_cents":1200},
+    {"sku":"TOY-01","name":"Wooden toy","category":"toy","quantity":2,"minimum":2,"price_cents":750}
+  ]
+}

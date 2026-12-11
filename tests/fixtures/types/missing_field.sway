@@ -1,0 +1,1 @@
+struct P { x: Int } let p = P(1) print(p.y)

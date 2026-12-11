@@ -1,0 +1,17 @@
+# LookCloser: bring the hand, pointing down, to a viewpoint directly above a
+# point of interest and stop there.
+#
+# The simulation has only a fixed overhead camera, so today this mainly moves
+# the arm into a defined pose above the object; a wrist camera (M7) would get
+# its close-up view from this pose. The caller decides what to do next.
+
+# Point of interest; only the position is used.
+geometry_msgs/PoseStamped target
+# Height of the grasp centre above the target, in metres (0 means 0.20).
+float64 height
+---
+bool success
+string message
+---
+# Current stage: approach.
+string stage

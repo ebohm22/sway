@@ -1,2 +1,9 @@
 /target/
 *.snap.new
+/target-linux/
+/robotics/ros_ws/build/
+/robotics/ros_ws/install/
+/robotics/ros_ws/log/
+/artifacts/
+__pycache__/
+.pytest_cache/

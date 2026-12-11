@@ -1,0 +1,15 @@
+{
+  "graspable": {
+    "{id: 1, label: blue mug}":       { "yes": 0.97, "no": 0.03 },
+    "{id: 2, label: cardboard box}":  { "yes": 0.93, "no": 0.07 },
+    "{id: 3, label: glass bottle}":   { "yes": 0.85, "no": 0.15 },
+    "{id: 4, label: rubber duck}":    { "yes": 0.95, "no": 0.05 },
+    "{id: 5, label: crumpled shape}": { "yes": 0.04, "no": 0.96 }
+  },
+  "category": {
+    "{id: 1, label: blue mug}":      { "cup": 0.97, "box": 0.01, "bottle": 0.01, "toy": 0.01 },
+    "{id: 2, label: cardboard box}": { "cup": 0.02, "box": 0.88, "bottle": 0.02, "toy": 0.08 },
+    "{id: 3, label: glass bottle}":  { "cup": 0.03, "box": 0.01, "bottle": 0.95, "toy": 0.01 },
+    "{id: 4, label: rubber duck}":   { "cup": 0.00, "box": 0.00, "bottle": 0.01, "toy": 0.99 }
+  }
+}

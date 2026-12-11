@@ -1,0 +1,62 @@
+// Run from the repository root:
+// cargo run -- run examples/inventory/main.sway
+import io.{read}
+import model.{Item, decode_inventory}
+import report.{report_text, print_category_summary, lookup_label, totals, money}
+import list.{len}
+import str.{from}
+
+fn load_inventory(path: Str) -> Result<List<Item>, Str> {
+  let text = read(path)?
+  return decode_inventory(text)
+}
+
+fn audit(items: List<Item>) -> Result<Int, Str> {
+  let checked = 0
+  let index = 0
+  while index < len(items) {
+    let item = items[index]
+    index = index + 1
+    if item.minimum == 0 {
+      continue
+    }
+    if item.quantity < item.minimum {
+      checked = checked + 1
+    }
+  }
+  return Ok(checked)
+}
+
+fn first_nonempty(items: List<Item>) -> Str {
+  let selected = "none"
+  for item in items {
+    if item.quantity == 0 {
+      continue
+    }
+    selected = item.sku
+    break
+  }
+  return selected
+}
+
+fn run_report(path: Str) -> Result<Int, Str> {
+  let items = load_inventory(path)?
+  print(report_text(items))
+  print("By category:")
+  print_category_summary(items)
+  print("Lookup CUP-01: " + lookup_label(items, "CUP-01"))
+  print("Lookup MISSING: " + lookup_label(items, "MISSING"))
+  print("First nonempty: " + first_nonempty(items))
+  let below_minimum = audit(items)?
+  print("Below minimum: " + from(below_minimum))
+  let summary = totals(items)
+  if summary.value_cents > 10000 {
+    print("Value band: high")
+  } else {
+    print("Value band: normal")
+  }
+  return Ok(len(items))
+}
+
+let count = run_report("examples/inventory/inventory.json")?
+print("Validated products: " + from(count))

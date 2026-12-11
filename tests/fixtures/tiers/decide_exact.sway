@@ -1,0 +1,5 @@
+enum Category { cup, box }
+decide Category.cup {
+  cup (>= 0.9) -> print(1)
+  unsure -> print(0)
+}

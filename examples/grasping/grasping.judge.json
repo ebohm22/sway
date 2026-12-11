@@ -1,0 +1,16 @@
+{
+  "graspable": {
+    "{depth: 80, height: 95, hollow: true, mass: 300, name: blue mug, width: 80}": { "yes": 0.98, "no": 0.02 },
+    "{depth: 140, height: 60, hollow: false, mass: 800, name: storage box, width: 150}": { "yes": 0.03, "no": 0.97 },
+    "{depth: 70, height: 240, hollow: true, mass: 700, name: water bottle, width: 70}": { "yes": 0.93, "no": 0.07 },
+    "{depth: 45, height: 60, hollow: false, mass: 60, name: rubber duck, width: 50}": { "yes": 0.99, "no": 0.01 },
+    "{depth: 76, height: 200, hollow: true, mass: 760, name: tall vase, width: 76}": { "yes": 0.40, "no": 0.60 },
+    "{depth: 90, height: 60, hollow: false, mass: 735, name: brick, width: 78}": { "yes": 0.95, "no": 0.05 }
+  },
+  "category": {
+    "{depth: 80, height: 95, hollow: true, mass: 300, name: blue mug, width: 80}": { "cup": 0.96, "box": 0.01, "bottle": 0.02, "toy": 0.01 },
+    "{depth: 70, height: 240, hollow: true, mass: 700, name: water bottle, width: 70}": { "cup": 0.02, "box": 0.01, "bottle": 0.96, "toy": 0.01 },
+    "{depth: 45, height: 60, hollow: false, mass: 60, name: rubber duck, width: 50}": { "cup": 0.01, "box": 0.02, "bottle": 0.01, "toy": 0.96 },
+    "{depth: 90, height: 60, hollow: false, mass: 735, name: brick, width: 78}": { "cup": 0.05, "box": 0.70, "bottle": 0.05, "toy": 0.20 }
+  }
+}

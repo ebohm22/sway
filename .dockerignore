@@ -1,0 +1,7 @@
+.git
+target
+target-linux
+robotics/ros_ws/build
+robotics/ros_ws/install
+robotics/ros_ws/log
+artifacts

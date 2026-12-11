@@ -1,0 +1,30 @@
+// A robot watching a recorded 10 Hz range sensor. Every reading asks whether there is an
+// obstacle, within 30 ms; an answer that comes later takes the late arm. An obstacle
+// counts only after three readings in a row agree.
+//   sway run examples/watch/main.sway
+//   sway run examples/watch/main.sway --clock virtual --trace watch.jsonl
+import stream.{replay}
+import str.{from}
+
+struct Reading { id: Int, distance: Float }
+
+judge obstacle(reading: Reading) -> ~(yes | no)
+
+policy strict = 0.9
+
+robot Watcher {
+  let sensor = replay<Reading>("examples/watch/readings.jsonl")
+  let confirmed = 0
+  on sensor as reading queue(4) {
+    decide obstacle(reading) within 30ms {
+      yes (>= strict) stable 3 ticks -> {
+        confirmed = confirmed + 1
+        print(from(reading.id) + ": obstacle confirmed")
+        if confirmed == 2 { stop("obstacle ahead") }
+      }
+      no (>= strict) -> print(from(reading.id) + ": clear")
+      unsure -> print(from(reading.id) + ": waiting")
+      late -> print(from(reading.id) + ": late")
+    }
+  }
+}

@@ -2,162 +2,157 @@ use crate::{
     ast::*,
     diag::{Diagnostic, Severity},
 };
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub fn check(program: &Program) -> Vec<Diagnostic> {
-    let mut checker = Checker {
-        scopes: vec![HashSet::new()],
-        diagnostics: Vec::new(),
-    };
-    checker.statements(program);
-    checker.diagnostics
+    let mut diagnostics = Vec::new();
+    decisions(program, &mut diagnostics);
+    policies(program, &mut diagnostics);
+    let resolution = crate::resolve::resolve(program);
+    diagnostics.extend(resolution.diagnostics.iter().cloned());
+    diagnostics.extend(crate::types::check(program, &resolution));
+    diagnostics
 }
 
-/// All expressions in v0 are exact; reserved as the entry point for future tier checking.
+/// sway.toml sets policies and judges by name, and traces identify questions by judge
+/// name, so each name may be declared in one module only. (Duplicates within one module are
+/// the type checker's T009.)
+fn policies(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
+    let mut modules: Vec<(&str, &Program)> = program
+        .iter()
+        .filter_map(|stmt| match &stmt.node {
+            Stmt::Module { name, body } => Some((name.as_str(), body)),
+            _ => None,
+        })
+        .collect();
+    modules.push(("the entry file", program));
+    let mut seen: HashMap<(&str, &str), &str> = HashMap::new();
+    for (module, body) in modules {
+        for stmt in body {
+            let (kind, name) = match &stmt.node {
+                Stmt::Policy { name, .. } => ("policy", name),
+                Stmt::Judge { name, .. } => ("judge", name),
+                _ => continue,
+            };
+            match seen.get(&(kind, name.node.as_str())) {
+                Some(first) if *first != module => {
+                    let mut d = Diagnostic::error(
+                        "T009",
+                        format!("{kind} '{}' is already declared in {first}", name.node),
+                        Some(name.span.clone()),
+                    );
+                    d.help = Some(format!(
+                        "{kind} names are project-wide so that sway.toml and traces can name them"
+                    ));
+                    diagnostics.push(d);
+                }
+                Some(_) => {}
+                None => {
+                    seen.insert((kind, &name.node), module);
+                }
+            }
+        }
+    }
+}
+
 pub fn expr_tier(_expr: &Expr) -> Tier {
     Tier::Exact
 }
-
-struct Checker {
-    scopes: Vec<HashSet<String>>,
-    diagnostics: Vec<Diagnostic>,
-}
-impl Checker {
-    fn report(&mut self, code: &'static str, message: String, span: Span, help: String) {
-        self.diagnostics.push(Diagnostic {
-            code,
-            message,
-            span: Some(span),
-            severity: if code == "W001" {
-                Severity::Warning
-            } else {
-                Severity::Error
-            },
-            help: Some(help),
-        });
-    }
-    fn variable(&mut self, name: &str, span: &Span) {
-        if !self.scopes.iter().rev().any(|scope| scope.contains(name)) {
-            self.report(
-                "E004",
-                format!("variable '{name}' is not declared"),
-                span.clone(),
-                "declare it with 'let'".into(),
-            );
-        }
-    }
-    fn expr(&mut self, expr: &Spanned<Expr>) {
-        match &expr.node {
-            Expr::Var(name) => self.variable(name, &expr.span),
-            Expr::Unary { expr, .. } => self.expr(expr),
-            Expr::Binary { lhs, rhs, .. } => {
-                self.expr(lhs);
-                self.expr(rhs);
+fn decisions(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
+    for stmt in program {
+        match &stmt.node {
+            Stmt::Decide {
+                predicate,
+                arms,
+                unsure,
+                ..
+            } => {
+                let mut report = |code, message: String, span, help: String| {
+                    diagnostics.push(Diagnostic {
+                        code,
+                        message,
+                        span: Some(span),
+                        help: Some(help),
+                        severity: if code == "W001" {
+                            Severity::Warning
+                        } else {
+                            Severity::Error
+                        },
+                    })
+                };
+                if unsure.is_none() {
+                    report(
+                        "E001",
+                        "decide requires an unsure arm".into(),
+                        stmt.span.start..predicate.span.end,
+                        "add an 'unsure -> ...' arm".into(),
+                    );
+                }
+                if matches!(
+                    predicate.node.as_str(),
+                    "prime" | "even" | "odd" | "positive" | "negative" | "zero"
+                ) {
+                    report(
+                        "W001",
+                        format!("predicate '{}' can be computed exactly", predicate.node),
+                        predicate.span.clone(),
+                        format!(
+                            "'{}' is computable; consider an exact 'if' instead",
+                            predicate.node
+                        ),
+                    );
+                }
+                let mut names = HashSet::new();
+                for arm in arms {
+                    if !(arm.threshold.node > 0.0 && arm.threshold.node <= 1.0) {
+                        report(
+                            "E002",
+                            "arm threshold must be in (0.0, 1.0]".into(),
+                            arm.threshold.span.clone(),
+                            "thresholds are probabilities between 0 and 1".into(),
+                        );
+                    }
+                    if !names.insert(&arm.answer.node) {
+                        report(
+                            "E003",
+                            format!("duplicate answer '{}'", arm.answer.node),
+                            arm.answer.span.clone(),
+                            "each answer may appear once".into(),
+                        );
+                    }
+                }
+                for arm in arms {
+                    decisions(&arm.body, diagnostics);
+                }
+                if let Some(body) = unsure {
+                    decisions(body, diagnostics);
+                }
+            }
+            Stmt::For { body, .. }
+            | Stmt::Each { body, .. }
+            | Stmt::While { body, .. }
+            | Stmt::Function { body, .. }
+            | Stmt::Module { body, .. } => decisions(body, diagnostics),
+            Stmt::If {
+                then_body,
+                else_body,
+                ..
+            } => {
+                decisions(then_body, diagnostics);
+                if let Some(body) = else_body {
+                    decisions(body, diagnostics);
+                }
+            }
+            // Judged decisions are checked by the type checker; v0 ones may sit in their arms.
+            Stmt::Decision(decision) => {
+                for choice in &decision.choices {
+                    decisions(&choice.body, diagnostics);
+                }
+                if let Some(body) = &decision.unsure {
+                    decisions(body, diagnostics);
+                }
             }
             _ => {}
-        }
-    }
-    fn declare(&mut self, name: &str) {
-        if let Some(scope) = self.scopes.last_mut() {
-            scope.insert(name.to_owned());
-        }
-    }
-    fn block(&mut self, body: &Program, binding: Option<&str>) {
-        self.scopes.push(HashSet::new());
-        if let Some(name) = binding {
-            self.declare(name);
-        }
-        self.statements(body);
-        self.scopes.pop();
-    }
-    fn statements(&mut self, program: &Program) {
-        for stmt in program {
-            match &stmt.node {
-                Stmt::Let { name, value } => {
-                    self.expr(value);
-                    self.declare(&name.node);
-                }
-                Stmt::Assign { name, value } => {
-                    self.variable(&name.node, &name.span);
-                    self.expr(value);
-                }
-                Stmt::Print(expr) => self.expr(expr),
-                Stmt::For {
-                    var,
-                    start,
-                    end,
-                    body,
-                } => {
-                    self.expr(start);
-                    self.expr(end);
-                    self.block(body, Some(&var.node));
-                }
-                Stmt::If {
-                    cond,
-                    then_body,
-                    else_body,
-                } => {
-                    self.expr(cond);
-                    self.block(then_body, None);
-                    if let Some(body) = else_body {
-                        self.block(body, None);
-                    }
-                }
-                Stmt::Decide {
-                    subject,
-                    predicate,
-                    arms,
-                    unsure,
-                } => {
-                    self.expr(subject);
-                    if unsure.is_none() {
-                        self.report(
-                            "E001",
-                            "decide requires an unsure arm".into(),
-                            stmt.span.start..predicate.span.end,
-                            "add an 'unsure -> ...' arm".into(),
-                        );
-                    }
-                    if matches!(
-                        predicate.node.as_str(),
-                        "prime" | "even" | "odd" | "positive" | "negative" | "zero"
-                    ) {
-                        self.report(
-                            "W001",
-                            format!("predicate '{}' can be computed exactly", predicate.node),
-                            predicate.span.clone(),
-                            format!(
-                                "'{}' is computable; consider an exact 'if' instead",
-                                predicate.node
-                            ),
-                        );
-                    }
-                    let mut answers = HashSet::new();
-                    for arm in arms {
-                        if !(arm.threshold.node > 0.0 && arm.threshold.node <= 1.0) {
-                            self.report(
-                                "E002",
-                                "arm threshold must be in (0.0, 1.0]".into(),
-                                arm.threshold.span.clone(),
-                                "thresholds are probabilities between 0 and 1".into(),
-                            );
-                        }
-                        if !answers.insert(&arm.answer.node) {
-                            self.report(
-                                "E003",
-                                format!("duplicate answer '{}'", arm.answer.node),
-                                arm.answer.span.clone(),
-                                "each answer may appear once".into(),
-                            );
-                        }
-                        self.block(&arm.body, None);
-                    }
-                    if let Some(body) = unsure {
-                        self.block(body, None);
-                    }
-                }
-                Stmt::Skip => {}
-            }
         }
     }
 }

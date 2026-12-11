@@ -1,0 +1,15 @@
+// The table as a detector reports it: which objects exist is exact.
+struct Object {
+  id: Int,
+  label: Str,
+}
+
+fn table() -> List<Object> {
+  return [
+    Object(1, "blue mug"),
+    Object(2, "cardboard box"),
+    Object(3, "glass bottle"),
+    Object(4, "rubber duck"),
+    Object(5, "crumpled shape"),
+  ]
+}

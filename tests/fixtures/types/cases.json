@@ -1,0 +1,122 @@
+[
+  {
+    "file": "local_annotation.sway",
+    "code": "T001",
+    "start": 13,
+    "end": 18
+  },
+  {
+    "file": "assignment.sway",
+    "code": "T001",
+    "start": 14,
+    "end": 19
+  },
+  {
+    "file": "condition.sway",
+    "code": "T001",
+    "start": 3,
+    "end": 5
+  },
+  {
+    "file": "range.sway",
+    "code": "T001",
+    "start": 12,
+    "end": 15
+  },
+  {
+    "file": "arithmetic.sway",
+    "code": "T001",
+    "start": 6,
+    "end": 14
+  },
+  {
+    "file": "argument.sway",
+    "code": "T001",
+    "start": 41,
+    "end": 46
+  },
+  {
+    "file": "arity.sway",
+    "code": "T003",
+    "start": 39,
+    "end": 42
+  },
+  {
+    "file": "return_type.sway",
+    "code": "T001",
+    "start": 23,
+    "end": 28
+  },
+  {
+    "file": "missing_return.sway",
+    "code": "T004",
+    "start": 3,
+    "end": 4
+  },
+  {
+    "file": "return_outside.sway",
+    "code": "T004",
+    "start": 0,
+    "end": 8
+  },
+  {
+    "file": "break_outside.sway",
+    "code": "T005",
+    "start": 0,
+    "end": 5
+  },
+  {
+    "file": "continue_outside.sway",
+    "code": "T005",
+    "start": 0,
+    "end": 8
+  },
+  {
+    "file": "unknown_type.sway",
+    "code": "T002",
+    "start": 4,
+    "end": 5
+  },
+  {
+    "file": "missing_field.sway",
+    "code": "T007",
+    "start": 41,
+    "end": 42
+  },
+  {
+    "file": "nonexhaustive.sway",
+    "code": "T006",
+    "start": 34,
+    "end": 54
+  },
+  {
+    "file": "bad_payload.sway",
+    "code": "T001",
+    "start": 28,
+    "end": 33
+  },
+  {
+    "file": "try_nonresult.sway",
+    "code": "T008",
+    "start": 6,
+    "end": 7
+  },
+  {
+    "file": "mixed_list.sway",
+    "code": "T001",
+    "start": 17,
+    "end": 20
+  },
+  {
+    "file": "index_type.sway",
+    "code": "T001",
+    "start": 12,
+    "end": 17
+  },
+  {
+    "file": "unhandled_result.sway",
+    "code": "T008",
+    "start": 44,
+    "end": 47
+  }
+]

@@ -1,0 +1,2 @@
+enum Category { cup, box }
+judge confirm(guess: ~Category) -> ~(yes | no)

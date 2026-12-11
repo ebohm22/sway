@@ -1,0 +1,115 @@
+// Typed inventory boundary: JSON values become validated exact records.
+import json.{parse, array, get, str, int}
+import str.{trim}
+import list.{push}
+import map.{new, contains, insert}
+
+enum Category {
+  cup,
+  box,
+  bottle,
+  toy,
+}
+
+enum StockState {
+  empty,
+  low(Int),
+  stocked,
+}
+
+struct Item {
+  sku: Str,
+  name: Str,
+  category: Category,
+  quantity: Int,
+  minimum: Int,
+  price_cents: Int,
+}
+
+fn category_from_text(text: Str) -> Result<Category, Str> {
+  if text == "cup" {
+    return Ok(Category.cup)
+  }
+  if text == "box" {
+    return Ok(Category.box)
+  }
+  if text == "bottle" {
+    return Ok(Category.bottle)
+  }
+  if text == "toy" {
+    return Ok(Category.toy)
+  }
+  return Err("unknown category: " + text)
+}
+
+fn category_name(category: Category) -> Str {
+  return match category {
+    Category.cup -> "cup",
+    Category.box -> "box",
+    Category.bottle -> "bottle",
+    Category.toy -> "toy",
+  }
+}
+
+fn stock_state(item: Item) -> StockState {
+  if item.quantity == 0 {
+    return StockState.empty
+  }
+  if item.quantity < item.minimum {
+    return StockState.low(item.minimum - item.quantity)
+  }
+  return StockState.stocked
+}
+
+fn read_item(row: Json) -> Result<Item, Str> {
+  let sku = trim(str(get(row, "sku")?)?)
+  let name = trim(str(get(row, "name")?)?)
+  let category = category_from_text(str(get(row, "category")?)?)?
+  let quantity = int(get(row, "quantity")?)?
+  let minimum = int(get(row, "minimum")?)?
+  let price = int(get(row, "price_cents")?)?
+
+  if sku == "" {
+    return Err("SKU must not be empty")
+  }
+  if name == "" {
+    return Err("item name must not be empty")
+  }
+  if quantity < 0 {
+    return Err("quantity must not be negative: " + sku)
+  }
+  if minimum < 0 {
+    return Err("minimum must not be negative: " + sku)
+  }
+  if price < 0 {
+    return Err("price must not be negative: " + sku)
+  }
+  return Ok(Item(sku, name, category, quantity, minimum, price))
+}
+
+fn decode_inventory(text: Str) -> Result<List<Item>, Str> {
+  let document = parse(text)?
+  let rows = array(get(document, "items")?)?
+  let items: List<Item> = []
+  let seen: Map<Str, Bool> = new()
+  for row in rows {
+    let item = read_item(row)?
+    if contains(seen, item.sku) {
+      return Err("duplicate SKU: " + item.sku)
+    }
+    seen = insert(seen, item.sku, true)
+    items = push(items, item)
+  }
+  return Ok(items)
+}
+
+fn item_value(item: Item) -> Int {
+  return item.quantity * item.price_cents
+}
+
+fn restock_quantity(item: Item) -> Int {
+  if item.quantity >= item.minimum {
+    return 0
+  }
+  return item.minimum - item.quantity
+}

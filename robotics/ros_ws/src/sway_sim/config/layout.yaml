@@ -1,0 +1,59 @@
+# Pick-and-place world layout: the single source of truth for the Gazebo world,
+# the MoveIt planning scene, the scripted baseline and episode scoring.
+#
+# Frame: every pose is in the robot base frame, panda_link0. It coincides with
+# the Gazebo world frame; z = 0 is the table top on which the robot stands.
+#
+# `bins` are the release poses a Sway program passes to place(): x, y of the
+# bin centre and z, the height of the grasp centre when the gripper opens.
+# They replace the proposal in docs/pick-and-place-plan.md (cup 0.45,-0.40;
+# box 0.45,-0.15; bottle 0.45,0.15; toy 0.45,0.40; review 0.20,0.55, all at
+# z 0.15), whose middle bins overlap the area in front of the robot where the
+# objects lie. Here the objects keep the area in front of the robot and the
+# bins sit beside it, all within the Panda's top-down reach.
+frame: panda_link0
+
+bins:
+  cup:    {x: 0.42, y: -0.45, z: 0.15}
+  box:    {x: 0.16, y: -0.50, z: 0.15}
+  bottle: {x: 0.42, y: 0.45, z: 0.15}
+  toy:    {x: 0.16, y: 0.50, z: 0.15}
+  review: {x: -0.10, y: 0.52, z: 0.15}
+
+# Open-top bins, identical for all categories. Every object of an episode may
+# share one category and one release point, so the bins are sized for piles:
+# with 7 cm walls and 17 cm inside, a third cup toppled out of the cup bin in
+# 2 of the first 10 development episodes.
+bin_geometry:
+  inner_size: [0.20, 0.20]   # x, y inside the walls
+  wall_height: 0.10          # above the table top
+  wall_thickness: 0.01
+  floor_thickness: 0.005
+
+# Objects spawn with their centres uniformly in this rectangle, upright, with
+# random yaw, at least min_spacing apart (centre to centre). The spacing keeps
+# the open fingers (up to 0.066 m from the grasp centre along the closing axis)
+# clear of neighbouring objects.
+object_area:
+  x: [0.36, 0.64]
+  y: [-0.20, 0.20]
+  min_spacing: 0.12
+  count: [3, 8]              # inclusive range of objects per episode
+  scale: [0.9, 1.1]          # uniform size factor per object
+
+# Static table (a box whose top face is z = 0) and the floor below it.
+table:
+  center: [0.28, 0.0]
+  size: [1.10, 1.50]
+  thickness: 0.04
+  height: 0.75               # table top above the floor
+
+# Overhead RGB-D camera looking straight down.
+camera:
+  position: [0.30, 0.0, 1.10]
+  horizontal_fov: 1.2        # radians
+  width: 640
+  height: 480
+  update_rate: 10.0          # Hz
+  near: 0.1
+  far: 3.0

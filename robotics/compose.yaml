@@ -1,0 +1,22 @@
+services:
+  dev:
+    platform: linux/arm64
+    build:
+      context: ..
+      dockerfile: robotics/Dockerfile
+    image: sway-robotics:jazzy
+    working_dir: /workspace
+    init: true
+    stdin_open: true
+    tty: true
+    volumes:
+      - ..:/workspace
+      - cargo-cache:/opt/cargo/registry
+      - linux-target:/workspace/target-linux
+    environment:
+      ROS_DOMAIN_ID: "42"
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      LIBGL_ALWAYS_SOFTWARE: "1"
+volumes:
+  cargo-cache:
+  linux-target:

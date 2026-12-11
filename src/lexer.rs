@@ -36,6 +36,44 @@ pub enum Token {
     True,
     #[token("false")]
     False,
+    #[token("fn")]
+    Fn,
+    #[token("return")]
+    Return,
+    #[token("struct")]
+    Struct,
+    #[token("enum")]
+    Enum,
+    #[token("import")]
+    Import,
+    #[token("while")]
+    While,
+    #[token("break")]
+    Break,
+    #[token("continue")]
+    Continue,
+    #[token("match")]
+    Match,
+    #[token("judge")]
+    Judge,
+    #[token("policy")]
+    Policy,
+    #[token("~")]
+    Tilde,
+    #[token("[")]
+    LBracket,
+    #[token("]")]
+    RBracket,
+    #[token(":")]
+    Colon,
+    #[token(",")]
+    Comma,
+    #[token(".")]
+    Dot,
+    #[token("|")]
+    Pipe,
+    #[token("?")]
+    Question,
     // punctuation
     #[token("(")]
     LParen,
@@ -74,6 +112,9 @@ pub enum Token {
     #[token("%")]
     Percent,
     // literals
+    /// A duration in nanoseconds: `100ms`, `2s`, `1.5m`, with units ns, us, ms, s, m, h.
+    #[regex(r"[0-9]+(\.[0-9]+)?(ns|us|ms|s|m|h)", |l| duration(l.slice()))]
+    Duration(i64),
     #[regex(r"[0-9]+\.[0-9]+", |l| l.slice().parse::<f64>().ok())]
     Float(f64),
     #[regex(r"[0-9]+", |l| l.slice().parse::<i64>().ok())]
@@ -84,6 +125,26 @@ pub enum Token {
     Ident(String),
 }
 
+fn duration(text: &str) -> Option<i64> {
+    let split = text.find(|c: char| c.is_ascii_alphabetic())?;
+    let (number, unit) = text.split_at(split);
+    let scale: i64 = match unit {
+        "ns" => 1,
+        "us" => 1_000,
+        "ms" => 1_000_000,
+        "s" => 1_000_000_000,
+        "m" => 60_000_000_000,
+        _ => 3_600_000_000_000,
+    };
+    match number.parse::<i64>() {
+        Ok(whole) => whole.checked_mul(scale),
+        // Fractions round to the nearest nanosecond.
+        Err(_) => {
+            let value = number.parse::<f64>().ok()? * scale as f64;
+            (value < i64::MAX as f64).then(|| value.round() as i64)
+        }
+    }
+}
 fn unescape(raw: &str) -> Option<String> {
     let mut result = String::new();
     let mut chars = raw[1..raw.len() - 1].chars();
@@ -138,6 +199,42 @@ mod tests {
             vec![Token::Decide, Token::Ident("decider".into())]
         );
         assert_eq!(tokens("x // comment"), vec![Token::Ident("x".into())]);
+        assert_eq!(
+            tokens("judge policy ~judged policies"),
+            vec![
+                Token::Judge,
+                Token::Policy,
+                Token::Tilde,
+                Token::Ident("judged".into()),
+                Token::Ident("policies".into())
+            ]
+        );
+    }
+    #[test]
+    fn durations() {
+        assert_eq!(
+            tokens("100ms 2s 1m 1.5s 250us 3h 7ns"),
+            [
+                100_000_000,
+                2_000_000_000,
+                60_000_000_000,
+                1_500_000_000,
+                250_000,
+                10_800_000_000_000,
+                7
+            ]
+            .map(Token::Duration)
+            .to_vec()
+        );
+        assert_eq!(
+            tokens("0..m"),
+            vec![Token::Int(0), Token::DotDot, Token::Ident("m".into())]
+        );
+        assert_eq!(
+            tokens("5 ms"),
+            vec![Token::Int(5), Token::Ident("ms".into())]
+        );
+        assert_eq!(lex("9999999999h").unwrap_err().code, "L001");
     }
     #[test]
     fn invalid_input() {

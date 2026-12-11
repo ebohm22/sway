@@ -11,6 +11,9 @@ thiserror = "2"
 serde_json = "1"
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
+stacker = "0.1"
+toml = "1"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [dev-dependencies]
 insta = "1"

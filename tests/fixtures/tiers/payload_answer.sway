@@ -1,0 +1,2 @@
+enum Grip { firm(Float), loose }
+judge grip(name: Str) -> ~Grip

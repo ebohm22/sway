@@ -1,0 +1,2 @@
+judge graspable(name: Str) -> ~(yes | no)
+let n = graspable("mug") + 1

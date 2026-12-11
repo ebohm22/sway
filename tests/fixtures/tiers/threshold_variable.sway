@@ -1,0 +1,6 @@
+judge graspable(name: Str) -> ~(yes | no)
+let loose = 0.6
+decide graspable("mug") {
+  yes (>= loose) -> print(1)
+  unsure -> print(0)
+}

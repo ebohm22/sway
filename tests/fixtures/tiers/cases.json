@@ -1,0 +1,122 @@
+[
+  {
+    "file": "annotation.sway",
+    "code": "E010",
+    "start": 84,
+    "end": 99
+  },
+  {
+    "file": "condition.sway",
+    "code": "E010",
+    "start": 45,
+    "end": 61
+  },
+  {
+    "file": "arithmetic.sway",
+    "code": "E010",
+    "start": 50,
+    "end": 66
+  },
+  {
+    "file": "comparison.sway",
+    "code": "E010",
+    "start": 77,
+    "end": 92
+  },
+  {
+    "file": "argument.sway",
+    "code": "E010",
+    "start": 120,
+    "end": 135
+  },
+  {
+    "file": "closure.sway",
+    "code": "E010",
+    "start": 109,
+    "end": 123
+  },
+  {
+    "file": "match_subject.sway",
+    "code": "E010",
+    "start": 84,
+    "end": 99
+  },
+  {
+    "file": "text.sway",
+    "code": "E010",
+    "start": 71,
+    "end": 87
+  },
+  {
+    "file": "nested_list.sway",
+    "code": "E010",
+    "start": 94,
+    "end": 109
+  },
+  {
+    "file": "index.sway",
+    "code": "E010",
+    "start": 107,
+    "end": 122
+  },
+  {
+    "file": "exact_signature.sway",
+    "code": "E011",
+    "start": 110,
+    "end": 124
+  },
+  {
+    "file": "decide_exact.sway",
+    "code": "E012",
+    "start": 34,
+    "end": 46
+  },
+  {
+    "file": "unknown_answer.sway",
+    "code": "E013",
+    "start": 70,
+    "end": 75
+  },
+  {
+    "file": "probability_label.sway",
+    "code": "E013",
+    "start": 67,
+    "end": 72
+  },
+  {
+    "file": "threshold_variable.sway",
+    "code": "E014",
+    "start": 94,
+    "end": 99
+  },
+  {
+    "file": "answer_type.sway",
+    "code": "E015",
+    "start": 27,
+    "end": 33
+  },
+  {
+    "file": "payload_answer.sway",
+    "code": "E015",
+    "start": 58,
+    "end": 63
+  },
+  {
+    "file": "judged_parameter.sway",
+    "code": "E016",
+    "start": 41,
+    "end": 46
+  },
+  {
+    "file": "top_exact.sway",
+    "code": "E017",
+    "start": 54,
+    "end": 55
+  },
+  {
+    "file": "discarded.sway",
+    "code": "E018",
+    "start": 42,
+    "end": 58
+  }
+]

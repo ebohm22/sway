@@ -1,0 +1,4 @@
+enum Category { cup, box }
+judge category(name: Str) -> ~Category
+let bins = { cup: 1, box: 2 }
+print(bins[category("mug")])

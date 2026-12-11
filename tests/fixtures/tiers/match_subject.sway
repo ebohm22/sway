@@ -1,0 +1,3 @@
+enum Category { cup, box }
+judge category(name: Str) -> ~Category
+let shelf = match category("mug") { Category.cup -> 1, Category.box -> 2 }

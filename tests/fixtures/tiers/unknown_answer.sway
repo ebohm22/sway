@@ -1,0 +1,5 @@
+judge graspable(name: Str) -> ~(yes | no)
+decide graspable("mug") {
+  maybe (>= 0.9) -> print(1)
+  unsure -> print(0)
+}

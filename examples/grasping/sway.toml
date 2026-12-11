@@ -1,0 +1,39 @@
+# Judges for the grasping example. The local models answer first and offline; run with
+# --judge local,jev or --judge local,openai (with TYPESAFE_API_KEY or OPENAI_API_KEY set)
+# to send only the undecided questions to a cloud model.
+[judge]
+chain = ["local"]
+
+[backends.local]
+kind = "local"
+
+[backends.local.judges.graspable]
+model = "models/graspable.onnx"
+inputs = ["obj.width", "obj.height", "obj.depth", "obj.mass", "obj.hollow"]
+
+[backends.local.judges.category]
+model = "models/category.onnx"
+inputs = ["obj.width", "obj.height", "obj.depth", "obj.mass", "obj.hollow"]
+
+[backends.script]
+kind = "scripted"
+path = "grasping.judge.json"
+
+[backends.jev]
+kind = "jev"
+model = "jev-1.13.0"
+
+[backends.openai]
+kind = "openai"
+model = "gpt-6-luna"
+service_tier = "fast"
+
+[judges.graspable]
+instructions = "Can a parallel gripper that opens to 80 mm pick up `obj` and lift it securely? Sizes are in millimetres and mass in grams."
+
+[judges.graspable.answers]
+yes = "Its narrowest side fits between the fingers and it is light enough to lift."
+no = "It is too wide or too heavy for the gripper."
+
+[judges.category]
+instructions = "Which kind of household object is `obj`?"

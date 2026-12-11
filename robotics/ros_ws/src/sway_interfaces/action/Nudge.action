@@ -1,0 +1,22 @@
+# Nudge: push an object across the table with the closed gripper, for example
+# to separate it from its neighbours or to bring it back into reach.
+#
+# The fingertips are lowered behind the object (seen along the push direction),
+# 2 cm above the table surface, then moved in a straight line and lifted again.
+
+# Current object pose; only the position is used.
+geometry_msgs/PoseStamped target
+# Push direction in target.header.frame_id; only x and y are used. A zero
+# vector pushes towards the centre of the object area.
+geometry_msgs/Vector3 direction
+# How far to move the object, in metres (0 means 0.05).
+float64 distance
+# Approximate horizontal radius of the object, in metres (0 means 0.04). The
+# push starts this far plus a small clearance behind the object's centre.
+float64 radius
+---
+bool success
+string message
+---
+# Current stage: approach, descend, push, retreat.
+string stage

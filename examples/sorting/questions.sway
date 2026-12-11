@@ -1,0 +1,10 @@
+// The questions the program asks. A judge sees only its declared parameters.
+import objects.{Object}
+
+enum Category { cup, box, bottle, toy }
+
+judge graspable(obj: Object) -> ~(yes | no)
+judge category(obj: Object) -> ~Category
+
+// sway.toml in this directory raises strict to 0.9 for this project.
+policy strict = 0.8

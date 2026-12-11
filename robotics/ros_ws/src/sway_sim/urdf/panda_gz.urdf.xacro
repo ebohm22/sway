@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+  Panda arm and hand for Gazebo Harmonic with gz_ros2_control.
+
+  Kinematics, meshes and inertias come unchanged from moveit_resources_panda_description,
+  so this model matches the SRDF and kinematics of moveit_resources_panda_moveit_config.
+  Added here: a fixed joint to the world, the ros2_control hardware (GazeboSimSystem)
+  and friction on the finger pads. panda_finger_joint2 mimics panda_finger_joint1.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="panda">
+  <xacro:arg name="controllers_file" default="$(find sway_sim)/config/ros2_controllers.yaml"/>
+  <xacro:arg name="finger_friction" default="1.5"/>
+
+  <xacro:include filename="$(find moveit_resources_panda_description)/urdf/panda.urdf.xacro"/>
+
+  <link name="world"/>
+  <joint name="world_joint" type="fixed">
+    <parent link="world"/>
+    <child link="panda_link0"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="arm_joint" params="name initial">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">${initial}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="PandaGazebo" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <!-- Initial positions: the SRDF's "ready" state. -->
+    <xacro:arm_joint name="panda_joint1" initial="0.0"/>
+    <xacro:arm_joint name="panda_joint2" initial="-0.785"/>
+    <xacro:arm_joint name="panda_joint3" initial="0.0"/>
+    <xacro:arm_joint name="panda_joint4" initial="-2.356"/>
+    <xacro:arm_joint name="panda_joint5" initial="0.0"/>
+    <xacro:arm_joint name="panda_joint6" initial="1.571"/>
+    <xacro:arm_joint name="panda_joint7" initial="0.785"/>
+    <xacro:arm_joint name="panda_finger_joint1" initial="0.035"/>
+    <!-- Mimic joint: state only, driven by gz_ros2_control from panda_finger_joint1. -->
+    <joint name="panda_finger_joint2">
+      <state_interface name="position">
+        <param name="initial_value">0.035</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo reference="panda_leftfinger">
+    <mu1>$(arg finger_friction)</mu1>
+    <mu2>$(arg finger_friction)</mu2>
+  </gazebo>
+  <gazebo reference="panda_rightfinger">
+    <mu1>$(arg finger_friction)</mu1>
+    <mu2>$(arg finger_friction)</mu2>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+  </gazebo>
+</robot>

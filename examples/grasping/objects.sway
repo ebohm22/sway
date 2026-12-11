@@ -1,0 +1,20 @@
+// What the detector reports about each object on the table: exact measurements.
+struct Object {
+  name: Str,
+  width: Float,
+  height: Float,
+  depth: Float,
+  mass: Float,
+  hollow: Bool,
+}
+
+fn table() -> List<Object> {
+  return [
+    Object("blue mug", 80.0, 95.0, 80.0, 300.0, true),
+    Object("storage box", 150.0, 60.0, 140.0, 800.0, false),
+    Object("water bottle", 70.0, 240.0, 70.0, 700.0, true),
+    Object("rubber duck", 50.0, 60.0, 45.0, 60.0, false),
+    Object("tall vase", 76.0, 200.0, 76.0, 760.0, true),
+    Object("brick", 78.0, 60.0, 90.0, 735.0, false),
+  ]
+}

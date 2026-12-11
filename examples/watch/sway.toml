@@ -1,0 +1,9 @@
+# The scripted judge answers in 2 ms, except every fourth request, which takes 60 ms and
+# misses the 30 ms deadline.
+[judge]
+chain = ["script"]
+
+[backends.script]
+kind = "scripted"
+path = "watch.judge.json"
+latency_ms = [2, 2, 2, 60]

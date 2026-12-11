@@ -1,0 +1,3 @@
+enum Category { cup, box }
+let c = Category.cup
+print(c.top())

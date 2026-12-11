@@ -1,0 +1,2 @@
+judge graspable(name: Str) -> ~(yes | no)
+print(graspable("mug").p(maybe))

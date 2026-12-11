@@ -1,0 +1,4 @@
+enum Category { cup, box }
+judge category(name: Str) -> ~Category
+fn shelf(c: Category) -> Int { return 1 }
+print(shelf(category("mug")))

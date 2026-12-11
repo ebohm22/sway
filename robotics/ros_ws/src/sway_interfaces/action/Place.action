@@ -1,0 +1,15 @@
+# Place: carry the held object to a release point and let go.
+#
+# The motion server moves above the target, lowers the grasp centre to the
+# target, opens the gripper and retreats straight up. It does not check that
+# anything is held; Sway guards place() with gripper_holding().
+
+# Release point for the grasp centre (for example a bin pose). Only the yaw of
+# the orientation is used, as in Grasp.
+geometry_msgs/PoseStamped target
+---
+bool success
+string message
+---
+# Current stage: approach, descend, release, retreat.
+string stage

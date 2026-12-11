@@ -1,0 +1,53 @@
+// Sort the table into bins by judged category: the M2 subset of examples/sorter.sway.
+// Run from the repository root:
+//   cargo run -- run examples/sorting/main.sway --judge-script examples/sorting/sorting.judge.json
+import objects.{Object, table}
+import questions.{Category, graspable, category, strict}
+import list.{map, max_by}
+import str.{from}
+
+struct Pose { x: Float, y: Float, z: Float }
+
+let bins = {
+  cup:    Pose(0.45, -0.40, 0.15),
+  box:    Pose(0.45, -0.15, 0.15),
+  bottle: Pose(0.45,  0.15, 0.15),
+  toy:    Pose(0.45,  0.40, 0.15),
+  review: Pose(0.20,  0.55, 0.15),
+}
+
+fn at(pose: Pose) -> Str {
+  return "(" + from(pose.x) + ", " + from(pose.y) + ")"
+}
+
+// Unsure category decisions go to the review bin rather than a guess.
+fn placement(obj: Object) -> Str {
+  return decide category(obj) {
+    any c (>= strict) -> from(c) + " bin " + at(bins[c])
+    unsure -> "review bin " + at(bins.review)
+  }
+}
+
+// The result depends on a judgment, so the signature says so.
+fn category_of(obj: Object) -> ~Category {
+  return category(obj)
+}
+
+print("strict policy: " + from(strict))
+
+// Judged values are ordinary values: this list holds one judgment per object.
+// Each is asked once, when first needed, and keeps its answer.
+let judged = map(table(), |obj| {obj: obj, grasp: graspable(obj)})
+
+for item in judged {
+  let name = item.obj.label
+  decide item.grasp {
+    yes (>= strict) -> print(name + " -> " + placement(item.obj))
+    no (>= strict) -> print(name + ": not graspable, nudge it")
+    unsure -> print(name + ": unsure, p(yes) = " + from(item.grasp.p(yes)) + ", look closer")
+  }
+}
+
+let best = max_by(judged, |item| item.grasp.p(yes))
+print("most graspable: " + match best { Some(item) -> item.obj.label, None -> "none" })
+print(category_of(table()[0]))
